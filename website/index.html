@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipment Selection</title>
+    <link rel="stylesheet" href="./styles/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="step-number">1</div>
+            <div class="header-text">
+                <h1>Equipment Selection</h1>
+                <p>Select all equipment you have available</p>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill"></div>
+        </div>
+        <div class="progress-text">Step 1 of 4</div>
+
+        <form action="/generate" method="POST" id="equipmentForm">
+            <div class="equipment-grid">
+                <div class="equipment-item selected" onclick="toggleSelection(this, 'bodyweight')">
+                    <input type="checkbox" name="equipment" value="bodyweight" id="bodyweight" checked style="display: none;">
+                    <div class="checkbox"></div>
+                    <div class="equipment-icon">🏃</div>
+                    <div class="equipment-name">Bodyweight Only</div>
+                </div>
+
+                <div class="equipment-item" onclick="toggleSelection(this, 'dumbbells')">
+                    <input type="checkbox" name="equipment" value="dumbbells" id="dumbbells" style="display: none;">
+                    <div class="checkbox"></div>
+                    <div class="equipment-icon">🏋️</div>
+                    <div class="equipment-name">Dumbbells</div>
+                </div>
+
+                <div class="equipment-item" onclick="toggleSelection(this, 'barbell')">
+                    <input type="checkbox" name="equipment" value="barbell" id="barbell" style="display: none;">
+                    <div class="checkbox"></div>
+                    <div class="equipment-icon">💪</div>
+                    <div class="equipment-name">Barbell</div>
+                </div>
+
+                <div class="equipment-item selected" onclick="toggleSelection(this, 'kettlebell')">
+                    <input type="checkbox" name="equipment" value="kettlebell" id="kettlebell" checked style="display: none;">
+                    <div class="checkbox"></div>
+                    <div class="equipment-icon">⚫</div>
+                    <div class="equipment-name">Kettlebell</div>
+                </div>
+
+                <div class="equipment-item selected" onclick="toggleSelection(this, 'resistance_bands')">
+                    <input type="checkbox" name="equipment" value="resistance_bands" id="resistance_bands" checked style="display: none;">
+                    <div class="checkbox"></div>
+                    <div class="equipment-icon">🎯</div>
+                    <div class="equipment-name">Resistance Bands</div>
+                </div>
+
+                <div class="equipment-item" onclick="toggleSelection(this, 'pullup_bar')">
+                    <input type="checkbox" name="equipment" value="pullup_bar" id="pullup_bar" style="display: none;">
+                    <div class="checkbox"></div>
+                    <div class="equipment-icon">🔧</div>
+                    <div class="equipment-name">Pull-up Bar</div>
+                </div>
+
+                <div class="equipment-item selected" onclick="toggleSelection(this, 'bench')">
+                    <input type="checkbox" name="equipment" value="bench" id="bench" checked style="display: none;">
+                    <div class="checkbox"></div>
+                    <div class="equipment-icon">🪑</div>
+                    <div class="equipment-name">Bench</div>
+                </div>
+
+                <div class="equipment-item" onclick="toggleSelection(this, 'yoga_mat')">
+                    <input type="checkbox" name="equipment" value="yoga_mat" id="yoga_mat" style="display: none;">
+                    <div class="checkbox"></div>
+                    <div class="equipment-icon">🧘</div>
+                    <div class="equipment-name">Yoga Mat</div>
+                </div>
+
+                <div class="equipment-item selected" onclick="toggleSelection(this, 'jump_rope')">
+                    <input type="checkbox" name="equipment" value="jump_rope" id="jump_rope" checked style="display: none;">
+                    <div class="checkbox"></div>
+                    <div class="equipment-icon">🪢</div>
+                    <div class="equipment-name">Jump Rope</div>
+                </div>
+
+                <div class="equipment-item" onclick="toggleSelection(this, 'medicine_ball')">
+                    <input type="checkbox" name="equipment" value="medicine_ball" id="medicine_ball" style="display: none;">
+                    <div class="checkbox"></div>
+                    <div class="equipment-icon">🌎</div>
+                    <div class="equipment-name">Medicine Ball</div>
+                </div>
+            </div>
+
+            <div class="summary">
+                <div class="summary-label">Selected Equipment:</div>
+                <div class="summary-count"><span id="count">5</span> items selected</div>
+            </div>
+
+            <button type="submit" class="continue-btn">
+                Continue
+                <span>›</span>
+            </button>
+        </form>
+    </div>
+
+    <script src="./scripts/src.js">
+    </script>
+</body>
+</html>
