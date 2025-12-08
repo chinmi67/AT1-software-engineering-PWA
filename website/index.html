@@ -21,7 +21,7 @@
         </div>
         <div class="progress-text">Step 1 of 4</div>
 
-        <form action="/generate" method="POST" id="equipmentForm">
+        <form id="equipmentForm">
             <div class="equipment-grid">
                 <div class="equipment-item selected" onclick="toggleSelection(this, 'bodyweight')">
                     <input type="checkbox" name="equipment" value="bodyweight" id="bodyweight" checked style="display: none;">
@@ -44,15 +44,15 @@
                     <div class="equipment-name">Barbell</div>
                 </div>
 
-                <div class="equipment-item selected" onclick="toggleSelection(this, 'kettlebell')">
-                    <input type="checkbox" name="equipment" value="kettlebell" id="kettlebell" checked style="display: none;">
+                <div class="equipment-item" onclick="toggleSelection(this, 'kettlebell')">
+                    <input type="checkbox" name="equipment" value="kettlebell" id="kettlebell" style="display: none;">
                     <div class="checkbox"></div>
                     <div class="equipment-icon">⚫</div>
                     <div class="equipment-name">Kettlebell</div>
                 </div>
 
-                <div class="equipment-item selected" onclick="toggleSelection(this, 'resistance_bands')">
-                    <input type="checkbox" name="equipment" value="resistance_bands" id="resistance_bands" checked style="display: none;">
+                <div class="equipment-item" onclick="toggleSelection(this, 'resistance_bands')">
+                    <input type="checkbox" name="equipment" value="resistance_bands" id="resistance_bands" style="display: none;">
                     <div class="checkbox"></div>
                     <div class="equipment-icon">🎯</div>
                     <div class="equipment-name">Resistance Bands</div>
@@ -65,8 +65,8 @@
                     <div class="equipment-name">Pull-up Bar</div>
                 </div>
 
-                <div class="equipment-item selected" onclick="toggleSelection(this, 'bench')">
-                    <input type="checkbox" name="equipment" value="bench" id="bench" checked style="display: none;">
+                <div class="equipment-item" onclick="toggleSelection(this, 'bench')">
+                    <input type="checkbox" name="equipment" value="bench" id="bench" style="display: none;">
                     <div class="checkbox"></div>
                     <div class="equipment-icon">🪑</div>
                     <div class="equipment-name">Bench</div>
@@ -79,8 +79,8 @@
                     <div class="equipment-name">Yoga Mat</div>
                 </div>
 
-                <div class="equipment-item selected" onclick="toggleSelection(this, 'jump_rope')">
-                    <input type="checkbox" name="equipment" value="jump_rope" id="jump_rope" checked style="display: none;">
+                <div class="equipment-item" onclick="toggleSelection(this, 'jump_rope')">
+                    <input type="checkbox" name="equipment" value="jump_rope" id="jump_rope" style="display: none;">
                     <div class="checkbox"></div>
                     <div class="equipment-icon">🪢</div>
                     <div class="equipment-name">Jump Rope</div>
@@ -96,7 +96,7 @@
 
             <div class="summary">
                 <div class="summary-label">Selected Equipment:</div>
-                <div class="summary-count"><span id="count">5</span> items selected</div>
+                <div class="summary-count"><span id="count">1</span> item selected</div>
             </div>
 
             <button type="submit" class="continue-btn">
@@ -106,7 +106,44 @@
         </form>
     </div>
 
-    <script src="./scripts/src.js">
+    <script>
+        function toggleSelection(element, equipmentId) {
+            const checkbox = element.querySelector('input[type="checkbox"]');
+            checkbox.checked = !checkbox.checked;
+            element.classList.toggle('selected');
+            updateCount();
+        }
+
+        function updateCount() {
+            const checkedBoxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            const count = checkedBoxes.length;
+            document.getElementById('count').textContent = count;
+            document.querySelector('.summary-count').textContent = `${count} item${count !== 1 ? 's' : ''} selected`;
+        }
+
+        // Handle form submission
+        document.getElementById('equipmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Get all checked equipment
+            const checkedBoxes = document.querySelectorAll('input[type="checkbox"]:checked');
+            const equipment = Array.from(checkedBoxes).map(cb => cb.value);
+            
+            if (equipment.length === 0) {
+                alert('Please select at least one equipment option');
+                return;
+            }
+            
+            // Build URL with equipment parameters
+            const params = new URLSearchParams();
+            equipment.forEach(item => params.append('equipment', item));
+            
+            // Redirect to generate-workout page with equipment in URL
+            window.location.href = `/generate-workout?${params.toString()}`;
+        });
+
+        // Initialize count on page load
+        updateCount();
     </script>
 </body>
 </html>

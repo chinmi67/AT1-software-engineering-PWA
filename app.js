@@ -1,16 +1,11 @@
 const express = require("express");
 const path = require("path");
-const sqlite3 = require("sqlite3").verbose();
+const Database = require("better-sqlite3");
 const app = express();
 
 // Connect to SQLite database
-const db = new sqlite3.Database('./workout.db', (err) => {
-    if (err) {
-        console.error('Error connecting to database:', err);
-    } else {
-        console.log('Connected to workout database');
-    }
-});
+const db = new Database('./workout.db');
+console.log('Connected to workout database');
 
 app.use(express.static(path.join(__dirname, "website")));
 app.use(express.urlencoded({ extended: true }));
@@ -34,26 +29,49 @@ app.post("/generate", function (req, res) {
     console.log("Selected equipment:", equipment);
     
     // Build dynamic SQL query based on selected equipment
-    // Get exercises where the equipment columns match what user has
-    const conditions = equipment.map(eq => {
-        const columnMap = {
-            'bodyweight': '(Bench = 0 AND Dumbbells = 0 AND "Medicine Ball" = 0 AND "Jump Rope" = 0 AND "Resistance Band" = 0)',
-            'dumbbells': 'Dumbbells > 0',
-            'barbell': 'Bench > 0',
-            'kettlebell': '"Medicine Ball" > 0',
-            'resistance_bands': '"Resistance Band" > 0',
-            'pullup_bar': 'Bench > 0',
-            'bench': 'Bench > 0',
-            'yoga_mat': '(Bench = 0 AND Dumbbells = 0)',
-            'jump_rope': '"Jump Rope" > 0',
-            'medicine_ball': '"Medicine Ball" > 0'
-        };
-        return columnMap[eq];
-    }).filter(Boolean);
+    const conditions = [];
+    
+    equipment.forEach(eq => {
+        switch(eq) {
+            case 'bodyweight':
+                // Bodyweight exercises have all equipment = 0
+                conditions.push('(Bench = 0 AND Dumbells = 0 AND "Medicine Ball" = 0 AND "Jump Rope" = 0 AND "Resistance Band" = 0)');
+                break;
+            case 'Dumbells':
+                conditions.push('Dumbells = 1');
+                break;
+            case 'barbell':
+            case 'pullup_bar':
+            case 'bench':
+                conditions.push('Bench = 1');
+                break;
+            case 'kettlebell':
+            case 'medicine_ball':
+                conditions.push('"Medicine Ball" = 1');
+                break;
+            case 'jump_rope':
+                conditions.push('"Jump Rope" = 1');
+                break;
+            case 'resistance_bands':
+                conditions.push('"Resistance Band" = 1');
+                break;
+            case 'yoga_mat':
+                // Yoga mat exercises are typically bodyweight floor exercises
+                conditions.push('(Bench = 0 AND Dumbells = 0 AND "Medicine Ball" = 0 AND "Jump Rope" = 0 AND "Resistance Band" = 0)');
+                break;
+        }
+    });
+    
+    if (conditions.length === 0) {
+        return res.status(400).json({ 
+            success: false, 
+            error: 'No valid equipment selected' 
+        });
+    }
     
     // Query to get exercises that can be done with available equipment
     const query = `
-        SELECT Name, Reps, Sets, Rest, Bench, Dumbbells, "Medicine Ball", 
+        SELECT Name, Reps, Sets, Rest, Bench, Dumbells, "Medicine Ball", 
                "Jump Rope", "Resistance Band"
         FROM workout
         WHERE ${conditions.join(' OR ')}
@@ -61,14 +79,10 @@ app.post("/generate", function (req, res) {
         LIMIT 10
     `;
     
-    db.all(query, [], (err, rows) => {
-        if (err) {
-            console.error('Database error:', err);
-            return res.status(500).json({ 
-                success: false, 
-                error: 'Database query failed' 
-            });
-        }
+    console.log("SQL Query:", query);
+    
+    try {
+        const rows = db.prepare(query).all();
         
         console.log(`Found ${rows.length} exercises`);
         
@@ -82,7 +96,13 @@ app.post("/generate", function (req, res) {
         };
         
         res.json(workout);
-    });
+    } catch (err) {
+        console.error('Database error:', err);
+        return res.status(500).json({ 
+            success: false, 
+            error: 'Database query failed' 
+        });
+    }
 });
 
 // Helper function to calculate workout duration
@@ -90,9 +110,10 @@ function calculateWorkoutDuration(exercises) {
     let totalSeconds = 0;
     exercises.forEach(ex => {
         // Parse rest time (e.g., "60 sec" -> 60)
-        const restSeconds = parseInt(ex.Rest) || 0;
-        // Estimate exercise time: reps * sets * 3 seconds per rep + rest
-        const exerciseTime = (ex.Reps * ex.Sets * 3) + (restSeconds * ex.Sets);
+        const restMatch = ex.Rest.match(/(\d+)/);
+        const restSeconds = restMatch ? parseInt(restMatch[1]) : 60;
+        // Estimate exercise time: reps * sets * 3 seconds per rep + rest between sets
+        const exerciseTime = (ex.Reps * ex.Sets * 3) + (restSeconds * (ex.Sets - 1));
         totalSeconds += exerciseTime;
     });
     
@@ -105,10 +126,10 @@ app.get("/api/exercises/:equipment", function (req, res) {
     const equipment = req.params.equipment;
     const columnMap = {
         'bench': 'Bench',
-        'dumbbells': 'Dumbbells',
-        'medicine_ball': 'Medicine_Ball',
-        'jump_rope': 'Jump_Rope',
-        'resistance_bands': 'Resistance_Band'
+        'dumbells': 'Dumbells',
+        'medicine_ball': '"Medicine Ball"',
+        'jump_rope': '"Jump Rope"',
+        'resistance_bands': '"Resistance Band"'
     };
     
     const column = columnMap[equipment];
@@ -118,12 +139,12 @@ app.get("/api/exercises/:equipment", function (req, res) {
     
     const query = `SELECT * FROM workout WHERE ${column} = 1`;
     
-    db.all(query, [], (err, rows) => {
-        if (err) {
-            return res.status(500).json({ error: 'Database error' });
-        }
+    try {
+        const rows = db.prepare(query).all();
         res.json({ exercises: rows });
-    });
+    } catch (err) {
+        return res.status(500).json({ error: 'Database error' });
+    }
 });
 
 app.listen(8000, () => {
@@ -133,12 +154,7 @@ app.listen(8000, () => {
 
 // Graceful shutdown
 process.on('SIGINT', () => {
-    db.close((err) => {
-        if (err) {
-            console.error('Error closing database:', err);
-        } else {
-            console.log('Database connection closed');
-        }
-        process.exit(0);
-    });
+    db.close();
+    console.log('Database connection closed');
+    process.exit(0);
 });
