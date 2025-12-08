@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate Workout</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #1a1a1a;
+            text-decoration: none;
+            font-size: 16px;
+            margin-bottom: 24px;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.2s ease;
+        }
+
+        .back-button:hover {
+            background: #e5e7eb;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .step-number {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .header-text h1 {
+            font-size: 32px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .header-text p {
+            font-size: 16px;
+            color: #666;
+        }
+
+        .progress-container {
+            margin-bottom: 10px;
+        }
+
+        .progress-bars {
+            display: flex;
+            gap: 8px;
+            height: 6px;
+            margin-bottom: 10px;
+        }
+
+        .progress-segment {
+            flex: 1;
+            background: #e5e7eb;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-segment.completed {
+            background: #2563eb;
+        }
+
+        .progress-segment.active {
+            background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+        }
+
+        .progress-text {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+        }
+
+        .equipment-section {
+            margin-bottom: 40px;
+        }
+
+        .equipment-label {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 16px;
+        }
+
+        .equipment-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .equipment-tag {
+            padding: 10px 20px;
+            background: #eff6ff;
+            color: #2563eb;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid #bfdbfe;
+        }
+
+        .generate-section {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .icon-circle {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 32px;
+        }
+
+        .shuffle-icon {
+            font-size: 48px;
+            color: #7c3aed;
+        }
+
+        .generate-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 16px;
+        }
+
+        .generate-description {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 32px;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .generate-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(168, 85, 247, 0.4);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .lightning-icon {
+            font-size: 20px;
+        }
+
+        .workout-results {
+            display: none;
+            margin-top: 32px;
+        }
+
+        .workout-results.show {
+            display: block;
+        }
+
+        .exercise-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .exercise-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .exercise-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .exercise-details {
+            display: flex;
+            gap: 16px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .workout-summary {
+            background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .summary-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #7c3aed;
+            margin-bottom: 8px;
+        }
+
+        .summary-text {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .error {
+            background: #fee;
+            border: 1px solid #fcc;
+            border-radius: 8px;
+            padding: 16px;
+            color: #c00;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .header-text h1 {
+                font-size: 24px;
+            }
+
+            .content-card {
+                padding: 24px;
+            }
+
+            .generate-title {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-button">
+            <span>‹</span>
+            <span>Back to Equipment</span>
+        </a>
+
+        <div class="header">
+            <div class="step-number">2</div>
+            <div class="header-text">
+                <h1>Generate Workout</h1>
+                <p>Create a randomized workout routine</p>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bars">
+                <div class="progress-segment completed"></div>
+                <div class="progress-segment active"></div>
+                <div class="progress-segment"></div>
+                <div class="progress-segment"></div>
+            </div>
+            <div class="progress-text">Step 2 of 4</div>
+        </div>
+
+        <div class="content-card">
+            <div class="equipment-section">
+                <div class="equipment-label">Available Equipment:</div>
+                <div class="equipment-tags" id="equipmentTags">
+                    <span class="equipment-tag">Resistance Bands</span>
+                    <span class="equipment-tag">Bench</span>
+                    <span class="equipment-tag">Jump Rope</span>
+                    <span class="equipment-tag">Kettlebell</span>
+                    <span class="equipment-tag">Bodyweight</span>
+                </div>
+            </div>
+
+            <div class="generate-section" id="generateSection">
+                <div class="icon-circle">
+                    <div class="shuffle-icon">🔀</div>
+                </div>
+                <h2 class="generate-title">Ready to Generate</h2>
+                <p class="generate-description">
+                    We'll create a personalized workout based on your available equipment
+                </p>
+                <button class="generate-btn" onclick="generateWorkout()">
+                    <span class="lightning-icon">⚡</span>
+                    Generate Workout
+                </button>
+            </div>
+
+            <div class="workout-results" id="workoutResults"></div>
+        </div>
+    </div>
+
+    <script>
+        // Store selected equipment globally
+        let selectedEquipment = [];
+
+        // Load equipment from URL parameters
+        function loadEquipment() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const equipment = urlParams.getAll('equipment');
+            
+            if (equipment.length > 0) {
+                selectedEquipment = equipment;
+                displayEquipment(equipment);
+            } else {
+                // Default equipment if no parameters
+                selectedEquipment = ['resistance_bands', 'bench', 'jump_rope', 'kettlebell', 'bodyweight'];
+                displayEquipment(selectedEquipment);
+            }
+        }
+
+        function displayEquipment(equipmentList) {
+            const container = document.getElementById('equipmentTags');
+            container.innerHTML = '';
+            
+            // Map equipment values to display names
+            const equipmentNames = {
+                'bodyweight': 'Bodyweight',
+                'dumbbells': 'Dumbbells',
+                'barbell': 'Barbell',
+                'kettlebell': 'Kettlebell',
+                'resistance_bands': 'Resistance Bands',
+                'pullup_bar': 'Pull-up Bar',
+                'bench': 'Bench',
+                'yoga_mat': 'Yoga Mat',
+                'jump_rope': 'Jump Rope',
+                'medicine_ball': 'Medicine Ball'
+            };
+            
+            equipmentList.forEach(item => {
+                const tag = document.createElement('span');
+                tag.className = 'equipment-tag';
+                tag.textContent = equipmentNames[item] || item;
+                container.appendChild(tag);
+            });
+        }
+
+        function generateWorkout() {
+            if (selectedEquipment.length === 0) {
+                alert('No equipment selected. Please go back and select equipment.');
+                return;
+            }
+
+            // Show loading state
+            const generateSection = document.getElementById('generateSection');
+            const resultsDiv = document.getElementById('workoutResults');
+            
+            resultsDiv.innerHTML = '<div class="loading">🏋️ Generating your personalized workout...</div>';
+            resultsDiv.classList.add('show');
+
+            // Create form data to submit
+            const formData = new URLSearchParams();
+            selectedEquipment.forEach(item => {
+                formData.append('equipment', item);
+            });
+
+            // Submit to /generate endpoint
+            fetch('/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Failed to generate workout');
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Workout generated:', data);
+                displayWorkout(data);
+                generateSection.style.display = 'none';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                resultsDiv.innerHTML = '<div class="error">❌ Error generating workout. Please try again.</div>';
+            });
+        }
+
+        function displayWorkout(data) {
+            const resultsDiv = document.getElementById('workoutResults');
+            
+            if (!data.exercises || data.exercises.length === 0) {
+                resultsDiv.innerHTML = '<div class="error">No exercises found for your equipment selection. Please go back and select different equipment.</div>';
+                return;
+            }
+
+            let html = `
+                <div class="workout-summary">
+                    <div class="summary-title">🎉 Your Workout is Ready!</div>
+                    <div class="summary-text">
+                        ${data.totalExercises} exercises • Estimated time: ${data.estimatedDuration}
+                    </div>
+                </div>
+            `;
+
+            data.exercises.forEach((exercise, index) => {
+                const equipmentUsed = [];
+                if (exercise.Bench) equipmentUsed.push('Bench');
+                if (exercise.Dumbbells) equipmentUsed.push('Dumbbells');
+                if (exercise['Medicine Ball']) equipmentUsed.push('Medicine Ball');
+                if (exercise['Jump Rope']) equipmentUsed.push('Jump Rope');
+                if (exercise['Resistance Band']) equipmentUsed.push('Resistance Bands');
+                
+                html += `
+                    <div class="exercise-card">
+                        <div class="exercise-header">
+                            <span class="exercise-name">${index + 1}. ${exercise.Name}</span>
+                        </div>
+                        <div class="exercise-details">
+                            <span>📊 ${exercise.Reps} reps</span>
+                            <span>🔄 ${exercise.Sets} sets</span>
+                            <span>⏱️ ${exercise.Rest} rest</span>
+                            ${equipmentUsed.length > 0 ? `<span>🏋️ ${equipmentUsed.join(', ')}</span>` : '<span>💪 Bodyweight</span>'}
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                <button class="generate-btn" onclick="generateWorkout()" style="margin-top: 24px;">
+                    <span class="lightning-icon">🔄</span>
+                    Generate New Workout
+                </button>
+            `;
+
+            resultsDiv.innerHTML = html;
+        }
+
+        // Load equipment when page loads
+        window.addEventListener('DOMContentLoaded', loadEquipment);
+    </script>
+</body>
+</html>

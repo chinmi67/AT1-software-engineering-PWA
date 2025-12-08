@@ -35,159 +35,159 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-            font-size: 24px;
-            font-weight: 600;
-        }
+    font-size: 24px;
+    font-weight: 600;
+}
 
-        .header-text h1 {
-            font-size: 32px;
-            font-weight: 600;
-            color: #1a1a1a;
-            margin-bottom: 4px;
-        }
+.header-text h1 {
+    font-size: 32px;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin-bottom: 4px;
+}
 
-        .header-text p {
-            font-size: 16px;
-            color: #666;
-        }
+.header-text p {
+    font-size: 16px;
+    color: #666;
+}
 
-        .progress-bar {
-            height: 6px;
-            background: #e5e7eb;
-            border-radius: 3px;
-            margin-bottom: 10px;
-            overflow: hidden;
-        }
+.progress-bar {
+    height: 6px;
+    background: #e5e7eb;
+    border-radius: 3px;
+    margin-bottom: 10px;
+    overflow: hidden;
+}
 
-        .progress-fill {
-            height: 100%;
-            background: #2563eb;
-            width: 25%;
-            transition: width 0.3s ease;
-        }
+.progress-fill {
+    height: 100%;
+    background: #2563eb;
+    width: 25%;
+    transition: width 0.3s ease;
+}
 
-        .progress-text {
-            font-size: 14px;
-            color: #666;
-            margin-bottom: 30px;
-        }
+.progress-text {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 30px;
+}
 
-        .equipment-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
-            margin-bottom: 30px;
-        }
+.equipment-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin-bottom: 30px;
+}
 
-        .equipment-item {
-            border: 2px solid #e5e7eb;
-            border-radius: 12px;
-            padding: 20px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            background: white;
-        }
+.equipment-item {
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: white;
+}
 
-        .equipment-item:hover {
-            border-color: #2563eb;
-            background: #f8faff;
-        }
+.equipment-item:hover {
+    border-color: #2563eb;
+    background: #f8faff;
+}
 
-        .equipment-item.selected {
-            border-color: #2563eb;
-            background: #eff6ff;
-        }
+.equipment-item.selected {
+    border-color: #2563eb;
+    background: #eff6ff;
+}
 
-        .checkbox {
-            width: 24px;
-            height: 24px;
-            border: 2px solid #d1d5db;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            transition: all 0.2s ease;
-        }
+.checkbox {
+    width: 24px;
+    height: 24px;
+    border: 2px solid #d1d5db;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
 
-        .equipment-item.selected .checkbox {
-            background: #2563eb;
-            border-color: #2563eb;
-        }
+.equipment-item.selected .checkbox {
+    background: #2563eb;
+    border-color: #2563eb;
+}
 
-        .checkbox::after {
-            content: '✓';
-            color: white;
-            font-size: 16px;
-            font-weight: bold;
-            display: none;
-        }
+.checkbox::after {
+    content: '✓';
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    display: none;
+}
 
-        .equipment-item.selected .checkbox::after {
-            display: block;
-        }
+.equipment-item.selected .checkbox::after {
+    display: block;
+}
 
-        .equipment-icon {
-            font-size: 32px;
-            flex-shrink: 0;
-        }
+.equipment-icon {
+    font-size: 32px;
+    flex-shrink: 0;
+}
 
-        .equipment-name {
-            font-size: 16px;
-            font-weight: 500;
-            color: #1a1a1a;
-        }
+.equipment-name {
+    font-size: 16px;
+    font-weight: 500;
+    color: #1a1a1a;
+}
 
-        .summary {
-            background: #f9fafb;
-            border: 1px solid #e5e7eb;
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 24px;
-        }
+.summary {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
 
-        .summary-label {
-            font-size: 14px;
-            color: #666;
-            margin-bottom: 8px;
-        }
+.summary-label {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 8px;
+}
 
-        .summary-count {
-            font-size: 16px;
-            font-weight: 600;
-            color: #1a1a1a;
-        }
+.summary-count {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a1a1a;
+}
 
-        .continue-btn {
-            width: 100%;
-            padding: 16px;
-            background: #2563eb;
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
+.continue-btn {
+    width: 100%;
+    padding: 16px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
 
-        .continue-btn:hover {
-            background: #1d4ed8;
-        }
+.continue-btn:hover {
+    background: #1d4ed8;
+}
 
-        @media (max-width: 768px) {
-            .equipment-grid {
-                grid-template-columns: 1fr;
-            }
+@media (max-width: 768px) {
+    .equipment-grid {
+grid-template-columns: 1fr;
+    }
 
-            .container {
-                padding: 24px;
-            }
-        }
+    .container {
+padding: 24px;
+    }
+}
