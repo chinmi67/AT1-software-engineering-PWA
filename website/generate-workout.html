@@ -240,6 +240,7 @@
             gap: 16px;
             font-size: 14px;
             color: #666;
+            flex-wrap: wrap;
         }
 
         .workout-summary {
@@ -277,6 +278,29 @@
             text-align: center;
         }
 
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .action-buttons .generate-btn {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .secondary-btn {
+            background: white;
+            color: #7c3aed;
+            border: 2px solid #7c3aed;
+        }
+
+        .secondary-btn:hover {
+            background: #f3e8ff;
+            transform: translateY(-2px);
+        }
+
         @media (max-width: 768px) {
             .header-text h1 {
                 font-size: 24px;
@@ -288,6 +312,14 @@
 
             .generate-title {
                 font-size: 24px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .action-buttons .generate-btn {
+                min-width: 100%;
             }
         }
     </style>
@@ -350,6 +382,7 @@
     <script>
         // Store selected equipment globally
         let selectedEquipment = [];
+        let currentWorkoutData = null;
 
         // Load equipment from URL parameters
         function loadEquipment() {
@@ -373,7 +406,7 @@
             // Map equipment values to display names
             const equipmentNames = {
                 'bodyweight': 'Bodyweight',
-                'dumbbells': 'Dumbbells',
+                'dumbells': 'Dumbells',
                 'barbell': 'Barbell',
                 'kettlebell': 'Kettlebell',
                 'resistance_bands': 'Resistance Bands',
@@ -427,6 +460,11 @@
             })
             .then(data => {
                 console.log('Workout generated:', data);
+                currentWorkoutData = data;
+                
+                // Store workout in sessionStorage for workout assistant
+                sessionStorage.setItem('currentWorkout', JSON.stringify(data));
+                
                 displayWorkout(data);
                 generateSection.style.display = 'none';
             })
@@ -456,7 +494,7 @@
             data.exercises.forEach((exercise, index) => {
                 const equipmentUsed = [];
                 if (exercise.Bench) equipmentUsed.push('Bench');
-                if (exercise.Dumbbells) equipmentUsed.push('Dumbbells');
+                if (exercise.Dumbells) equipmentUsed.push('Dumbells');
                 if (exercise['Medicine Ball']) equipmentUsed.push('Medicine Ball');
                 if (exercise['Jump Rope']) equipmentUsed.push('Jump Rope');
                 if (exercise['Resistance Band']) equipmentUsed.push('Resistance Bands');
@@ -477,13 +515,31 @@
             });
 
             html += `
-                <button class="generate-btn" onclick="generateWorkout()" style="margin-top: 24px;">
-                    <span class="lightning-icon">🔄</span>
-                    Generate New Workout
-                </button>
+                <div class="action-buttons">
+                    <button class="generate-btn" onclick="startWorkout()">
+                        <span class="lightning-icon">▶️</span>
+                        Start Workout
+                    </button>
+                    <button class="generate-btn secondary-btn" onclick="regenerateWorkout()">
+                        <span class="lightning-icon">🔄</span>
+                        Generate New
+                    </button>
+                </div>
             `;
 
             resultsDiv.innerHTML = html;
+        }
+
+        function startWorkout() {
+            // Navigate to workout assistant page
+            window.location.href = '/workout-assistant';
+        }
+
+        function regenerateWorkout() {
+            // Reset and generate new workout
+            document.getElementById('generateSection').style.display = 'block';
+            document.getElementById('workoutResults').classList.remove('show');
+            generateWorkout();
         }
 
         // Load equipment when page loads

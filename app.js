@@ -147,6 +147,10 @@ app.get("/api/exercises/:equipment", function (req, res) {
     }
 });
 
+app.get("/workout-assistant", function (req, res) {
+    res.sendFile(path.join(__dirname, "website/workout-assistant.html"));
+});
+
 app.listen(8000, () => {
     console.log("Server is running on Port 8000");
     console.log("Visit http://localhost:8000/ or http://127.0.0.1:8000");
